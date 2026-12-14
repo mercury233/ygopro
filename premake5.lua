@@ -484,13 +484,13 @@ workspace "YGOPro"
         end
 
     filter "configurations:Release"
+        defines "NDEBUG"
         optimize "Speed"
         linktimeoptimization "On"
         targetdir "bin/release"
 
     filter "configurations:Debug"
         symbols "On"
-        defines "_DEBUG"
         targetdir "bin/debug"
 
     filter { "system:windows", "action:vs*", "platforms:Win32", "configurations:Release" }
@@ -511,20 +511,15 @@ workspace "YGOPro"
     filter { "system:windows", "action:vs*", "platforms:ARM64", "configurations:Debug" }
         targetdir "bin/debug/arm64"
 
-    filter { "configurations:Release", "action:vs*" }
-        staticruntime "On"
-
     filter { "configurations:Release", "action:vs*", "toolset:not clang" }
         disablewarnings {
             "4996", -- Currently only some dependencies use deprecated functions.
         }
 
-    filter { "configurations:Release", "not action:vs*" }
-        defines "NDEBUG"
-
     filter "action:vs*"
         cdialect "C11"
         conformancemode "On"
+        staticruntime "On"
         buildoptions { "/utf-8" }
         defines { "_CRT_SECURE_NO_WARNINGS" }
 
