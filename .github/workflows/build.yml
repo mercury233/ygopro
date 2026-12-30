@@ -673,13 +673,10 @@ jobs:
       fail-fast: false
       matrix:
         name:
-          - macos-15-intel
           - macos-26-arm
           - macos-26-intel-cross-compile-static-link
           - macos-26-arm-static-link
         include:
-          - name: macos-15-intel
-            os: macos-15-intel
           - name: macos-26-arm
             os: macos-26
           - name: macos-26-intel-cross-compile-static-link
@@ -729,41 +726,10 @@ jobs:
         filename: premake5.tar.gz
         sha256: ${{ needs.prepare.outputs.premake_macos_sha256 }}
 
-    - name: Extract & test premake
-      id: extract-premake
+    - name: Extract premake
       run: |
         tar xf ${{ steps.premake.outputs.filepath }}
         chmod +x ./premake5
-        mkdir premake-test
-        cp ./premake5 ./premake-test
-        cd ./premake-test
-        if ./premake5 --version; then
-          echo "premake=ok" >> $GITHUB_OUTPUT
-        else
-          echo "premake=fail" >> $GITHUB_OUTPUT
-        fi
-        cd ..
-
-    - name: Fail if premake cannot run (test)
-      if: steps.extract-premake.outputs.premake == 'fail'
-      run: exit 1
-
-    - name: Fetch premake source (fallback)
-      if: steps.extract-premake.outputs.premake != 'ok'
-      uses: actions/checkout@v6
-      with:
-        repository: premake/premake-core
-        path: premake-source
-        ref: 4f6dab3129f86832c9ed745c69438fcaa5fee460 # tag: v5.0.0
-
-    - name: Build premake (fallback)
-      if: steps.extract-premake.outputs.premake != 'ok'
-      run: |
-        cd premake-source
-        chmod +x ./Bootstrap.sh
-        ./Bootstrap.sh
-        cp bin/release/premake5 ../premake5
-        cd ..
 
     - name: Configure libevent
       if: matrix.static-link == true
@@ -791,7 +757,7 @@ jobs:
     - name: Use premake to generate make files (static link)
       if: matrix.static-link == true
       run: |
-        ./premake5 gmake ${{ matrix.cross-build-intel == true && '--mac-intel' || '' }} ${{ matrix.cross-build-arm == true && '--mac-arm' || '' }} \
+        ./premake5 gmake ${{ matrix.cross-build-intel == true && '--mac-intel' || '' }} \
           --build-all
 
     - name: Make
